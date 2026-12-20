@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171716">
+<title>dohy. · Không gian 3D</title>
+<link rel="stylesheet" href="./src/styles/hud.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<symbol id="house" viewBox="0 0 44 35"><path d="M0 33V17l3-2v18zm5 0V13.5l3-2v21.5zm5 0V10l3.3-2.4V33zm5.3 0V6.3l3-2.2V33zm5 0V2.8L22 1.5l1.8 1.3V33zm5.5 0V4.1l3 2.2V33zm5 0V7.6l3.3 2.4V33zm5.3 0V11.5l3 2V33zm5 0V15l2.9 2v16z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="map-icon" viewBox="0 0 24 24"><path d="m2.5 5.5 6.2-2.4 6.6 2.5 6.2-2.4v15.3l-6.2 2.4-6.6-2.5-6.2 2.4zM8.7 3.1v15.3m6.6-12.8v15.3"/></symbol>
+<symbol id="help-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.1"/><path d="M12 16.5v-5h-1m1-3.7v-.15"/></symbol>
+<symbol id="full-icon" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+<symbol id="exit-icon" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6M9 21v-6H3"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m5.7 15 6.3-6.2 6.3 6.2"/></symbol>
+<symbol id="close-icon" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="walk-icon" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M9.5 21 11 14.5l3.5 2.5V21M8 10.5l3.5-2.5 3.5 1.5 2.5-1.5M11.5 8l-1 5.5"/></symbol>
+<symbol id="fly-icon" viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7M5 14l7 7 7-7"/></symbol>
+<symbol id="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></symbol>
+</defs></svg>
+<main id="app">
+<canvas id="space" aria-label="Không gian 3D Dohy. Dùng phím W A S D hoặc cần điều khiển để đi và kéo để nhìn quanh." tabindex="0"></canvas>
+<div id="hud" hidden>
+ <header class="top">
+ <button class="brand" id="home" title="Về góc nhìn chính" aria-label="Dohy 3D, về góc nhìn chính"><svg><use href="#house"/></svg>dohy.<small>3d space</small></button>
+ <nav class="tools" aria-label="Công cụ">
+  <button class="chip" id="jump" aria-label="Chọn khu vực"><svg><use href="#map-icon"/></svg><span>Khu vực</span></button>
+  <button class="glass orb" id="guide" aria-label="Hướng dẫn và tùy chọn" title="Hướng dẫn và tùy chọn"><svg><use href="#help-icon"/></svg></button>
+  <button class="glass orb" id="full" aria-label="Toàn màn hình" title="Toàn màn hình"><svg><use id="fulluse" href="#full-icon"/></svg></button>
+ </nav>
+ </header>
+ <div class="hint" id="hint"><span class="mouse">Kéo để nhìn quanh · Dùng W A S D để đi</span><span class="touch">Giữ cần để đi · Vuốt để nhìn quanh</span></div>
+ <div id="joy" aria-label="Cần di chuyển, giữ và kéo theo hướng muốn đi" role="group">
+ <svg style="--a:0deg"><use href="#arrow"/></svg><svg style="--a:90deg"><use href="#arrow"/></svg><svg style="--a:180deg"><use href="#arrow"/></svg><svg style="--a:270deg"><use href="#arrow"/></svg>
+ <div id="knob"></div></div>
+ <nav aria-label="Chuyển điểm dừng" class="glass stop">
+ <button class="orb" id="prev" aria-label="Điểm trước"><svg style="transform:rotate(-90deg)"><use href="#arrow"/></svg></button>
+ <button id="where" aria-label="Vị trí hiện tại, chọn khu vực khác"><span id="area"></span><span id="spot"></span></button>
+ <button class="orb" id="next" aria-label="Điểm kế tiếp"><svg style="transform:rotate(90deg)"><use href="#arrow"/></svg></button>
+ </nav>
+ <div class="actions">
+  <button class="chip glass" id="mood" title="Đổi ánh sáng ngày/ấm"><svg><use href="#sun-icon"/></svg><span id="moodText">Ánh sáng ấm</span></button>
+  <button class="chip glass" id="modeBtn" title="Chuyển Đi bộ / Bay tự do"><svg><use id="modeIcon" href="#fly-icon"/></svg><span id="modeText">Bay tự do</span></button>
+ </div>
+</div>
+<div id="splash" role="status">
+ <div class="brand"><svg><use href="#house"/></svg>dohy.<small>3d space</small></div>
+ <div class="line" id="line"><div class="fill" id="progress"></div></div>
+ <p id="boot">Đang tải không gian 3D…</p>
+ <button id="retry" class="glass chip" hidden>Thử lại</button>
+</div>
+</main>
+<dialog id="chooser" aria-labelledby="choose-title">
+ <div class="dhead"><h1 id="choose-title">Chọn khu vực</h1><button class="orb" data-close aria-label="Đóng"><svg><use href="#close-icon"/></svg></button></div>
+ <div class="mainlist">
+ <div class="planWrap"><canvas id="plan" width="0" height="0" aria-label="Sơ đồ mặt bằng và vị trí hiện tại"></canvas><div class="here">Bạn đang ở đây (chạm để đi tới)</div></div>
+ <div class="listpane"><div id="sections"></div><div id="stops"></div></div>
+ </div>
+</dialog>
+<dialog id="help" aria-labelledby="guide-title">
+ <div class="dhead"><h1 id="guide-title">Khám phá không gian 3D</h1><button class="orb" data-close aria-label="Đóng"><svg><use href="#close-icon"/></svg></button></div>
+ <div class="scroll">
+ <div class="touch"><p>Giữ và kéo cần tròn bên trái để đi. Dùng ngón còn lại vuốt trên cảnh để nhìn quanh. Chụm hoặc tách hai ngón để thu phóng.</p></div>
+ <div class="mouse">
+ <div class="cmd">Di chuyển <kbd>W A S D</kbd></div>
+ <div class="cmd">Nhìn quanh <kbd>Kéo chuột · ← →</kbd></div>
+ <div class="cmd">Đi nhanh <kbd>Giữ Shift</kbd></div>
+ <div class="cmd">Lên / Xuống (khi Bay) <kbd>E · Q</kbd></div>
+ <div class="cmd">Thu phóng <kbd>Cuộn chuột</kbd></div>
+ <div class="cmd">Chọn khu vực <kbd>M</kbd></div>
+ <div class="cmd">Đặt lại góc nhìn <kbd>R</kbd></div>
+ <div class="cmd">Ẩn / Hiện giao diện <kbd>H</kbd></div>
+ </div>
+ <p>Chạm hoặc nhấp một lần vào cảnh để ẩn hay hiện các nút điều khiển. Bạn cũng có thể bấm trực tiếp lên sơ đồ trong <b>Khu vực</b> để dịch chuyển đến vị trí bất kỳ.</p>
+ <div class="setting"><span>Chế độ tiết kiệm RAM (tắt khử răng cưa &amp; bóng đổ)</span><button class="switch" id="lowram" role="switch" aria-label="Chế độ tiết kiệm RAM" aria-checked="false"></button></div>
+ <p class="desc">dohy. 3D Walkthrough · Vite + Three.js + Meshopt</p>
+ </div>
+</dialog>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
