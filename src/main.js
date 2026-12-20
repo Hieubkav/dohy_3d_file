@@ -428,6 +428,8 @@ async function boot() {
         $('progress').style.width = pct + '%';
         if (total) {
           $('boot').textContent = 'Đang tải không gian 3D… ' + pct + '% (' + (loaded / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MB)';
+        } else if (loaded) {
+          $('boot').textContent = 'Đang tải không gian 3D… ' + (loaded / 1048576).toFixed(1) + ' MB';
         }
       },
     });

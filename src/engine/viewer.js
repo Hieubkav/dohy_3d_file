@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { MeshoptDecoder } from 'meshoptimizer';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { INTERIOR_BOUNDS } from '../world/views.js';
 
 export async function createViewer(canvas, { lowRam = false, onProgress } = {}) {
@@ -100,14 +100,20 @@ export async function createViewer(canvas, { lowRam = false, onProgress } = {}) 
   await MeshoptDecoder.ready;
   loader.setMeshoptDecoder(MeshoptDecoder);
 
-  const modelUrl = './models/scene.glb';
+  let modelUrl = './models/scene.glb';
+  try {
+    const probe = await fetch(modelUrl, { method: 'HEAD' });
+    if (!probe.ok) modelUrl = './public/models/scene.glb';
+  } catch {
+    modelUrl = './public/models/scene.glb';
+  }
   const gltf = await new Promise((resolve, reject) => {
     loader.load(
       modelUrl,
       resolve,
       ev => {
         if (onProgress) {
-          const pct = ev.total ? Math.min(99, Math.round((ev.loaded / ev.total) * 100)) : 50;
+          const pct = ev.total ? Math.min(99, Math.round((ev.loaded / ev.total) * 100)) : Math.min(95, Math.round((ev.loaded / 8850000) * 100));
           onProgress(pct, ev.loaded, ev.total);
         }
       },
